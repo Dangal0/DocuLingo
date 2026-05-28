@@ -1,0 +1,27 @@
+{
+  "name": "doculingo-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.943.0",
+    "@aws-sdk/client-translate": "^3.943.0",
+    "adm-zip": "^0.5.16",
+    "axios": "^1.11.0",
+    "cors": "^2.8.5",
+    "docx": "^8.5.0",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "fs-extra": "^11.3.2",
+    "mammoth": "^1.11.0",
+    "mongoose": "^8.17.1",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

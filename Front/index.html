@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuLingo - Document Translation</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #10b981;
+      --dark: #1f2937;
+      --light: #f9fafb;
+      --gray: #6b7280;
+      --border: #e5e7eb;
+      --sidebar-width: 260px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Navigation Sidebar */
+    .nav-sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-sidebar.hidden {
+      transform: translateX(-100%);
+    }
+
+    .nav-logo {
+      padding: 25px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .nav-logo-text {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 20px 15px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-weight: 600;
+    }
+
+    .nav-item-icon {
+      font-size: 1.3rem;
+      width: 28px;
+      text-align: center;
+    }
+
+    .nav-footer {
+      padding: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Hide Sidebar Button */
+    .hide-sidebar-btn {
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      z-index: 101;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: white;
+      border: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: all 0.3s ease;
+    }
+
+    .hide-sidebar-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Show Sidebar Button */
+    .show-sidebar-btn {
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      z-index: 99;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: white;
+      border: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: all 0.3s ease;
+    }
+
+    .show-sidebar-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .show-sidebar-btn.visible {
+      display: flex;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 30px;
+      min-height: 100vh;
+      transition: margin-left 0.3s ease;
+    }
+
+    .main-content.full-width {
+      margin-left: 0;
+    }
+
+    /* Page Container */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Auth Container */
+    .auth-container {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .auth-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .login-btn {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+    }
+
+    .login-btn:hover {
+      background: white;
+      color: var(--primary);
+    }
+
+    .signup-btn {
+      background: white;
+      color: var(--primary);
+      border: 2px solid white;
+    }
+
+    .signup-btn:hover {
+      background: var(--light);
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Profile Icon with Dropdown */
+    .profile-container {
+      position: relative;
+    }
+
+    .profile-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid white;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .profile-icon:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 55px;
+      right: 0;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      min-width: 200px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .profile-dropdown.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .profile-dropdown-header {
+      padding: 15px 20px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-dropdown-name {
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 1rem;
+    }
+
+    .profile-dropdown-email {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-top: 3px;
+    }
+
+    .profile-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--dark);
+      font-weight: 500;
+    }
+
+    .profile-dropdown-item:hover {
+      background: var(--light);
+      color: var(--primary);
+    }
+
+    .profile-dropdown-item.logout {
+      color: #ef4444;
+      border-top: 1px solid var(--border);
+    }
+
+    .profile-dropdown-item.logout:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    /* Home Page Styles */
+    .home-hero {
+      text-align: center;
+      padding: 60px 40px;
+    }
+
+    .home-title {
+      font-size: 3rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .home-subtitle {
+      color: var(--gray);
+      font-size: 1.3rem;
+      margin-bottom: 40px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .home-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      margin-top: 50px;
+    }
+
+    .feature-card {
+      background: var(--light);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    .feature-title {
+      color: var(--dark);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+
+    .cta-button {
+      display: inline-block;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Upload Page Styles */
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--dark);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--gray);
+      font-size: 1rem;
+    }
+
+    .upload-section {
+      border: 3px dashed var(--border);
+      border-radius: 16px;
+      padding: 50px 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 30px;
+      background: var(--light);
+    }
+
+    .upload-section:hover {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .upload-section.dragover {
+      border-color: var(--secondary);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .upload-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .upload-text h3 {
+      color: var(--dark);
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+
+    .upload-text p {
+      color: var(--gray);
+      margin-bottom: 15px;
+    }
+
+    .file-types {
+      font-size: 0.85rem;
+      color: var(--primary);
+      padding: 8px 16px;
+      background: rgba(37, 99, 235, 0.1);
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .file-info {
+      background: var(--light);
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      display: none;
+      color: var(--dark);
+    }
+
+    .file-info.visible {
+      display: block;
+    }
+
+    .language-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .language-group {
+      background: var(--light);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .language-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .language-select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .language-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .translate-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .translate-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+    }
+
+    .translate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Progress Section */
+    .progress-section {
+      margin: 30px 0;
+      display: none;
+    }
+
+    .progress-section.visible {
+      display: block;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      text-align: center;
+      color: var(--gray);
+      font-weight: 500;
+    }
+
+    /* Result Section */
+    .result-section {
+      margin: 30px 0;
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(37, 99, 235, 0.05));
+      border-radius: 12px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-section.visible {
+      display: block;
+    }
+
+    .result-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+    }
+
+    .result-section h3 {
+      color: var(--secondary);
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .result-section p {
+      color: var(--gray);
+      margin-bottom: 20px;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 30px;
+      background: linear-gradient(135deg, var(--secondary), #059669);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Error Message */
+    .error-message {
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      display: none;
+      font-weight: 500;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    .error-message.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .error-message.success {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* History Page Styles */
+    .history-container {
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table th {
+      background: var(--light);
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .history-table td {
+      color: var(--gray);
+    }
+
+    .history-table tr:hover {
+      background: var(--light);
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 50px;
+      color: var(--gray);
+    }
+
+    .history-empty-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+    }
+
+    .history-download-btn {
+      padding: 8px 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .history-download-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      transform: translateY(-20px);
+      transition: all 0.3s ease;
+    }
+
+    .modal.visible .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 30px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .modal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+    }
+
+    .modal-switch {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--gray);
+    }
+
+    .modal-switch a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .modal-switch a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .home-features {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-sidebar {
+        width: 70px;
+      }
+
+      .nav-logo-text,
+      .nav-item span:not(.nav-item-icon) {
+        display: none;
+      }
+
+      .nav-logo {
+        justify-content: center;
+        padding: 20px 10px;
+      }
+
+      .nav-item {
+        justify-content: center;
+        padding: 14px;
+      }
+
+      .main-content {
+        margin-left: 70px;
+        padding: 20px;
+      }
+
+      .main-content.full-width {
+        margin-left: 0;
+      }
+
+      .page-container {
+        padding: 25px;
+      }
+
+      .language-section {
+        grid-template-columns: 1fr;
+      }
+
+      .home-title {
+        font-size: 2rem;
+      }
+
+      .home-hero {
+        padding: 40px 20px;
+      }
+
+      .faq-section, .feedback-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* FAQ Section Styles */
+    .faq-section {
+      margin-top: 60px;
+      padding-top: 50px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--dark);
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .faq-container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--light);
+      border-radius: 12px;
+      margin-bottom: 15px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .faq-item:hover {
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .faq-question {
+      padding: 20px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--dark);
+      transition: all 0.3s ease;
+    }
+
+    .faq-question:hover {
+      color: var(--primary);
+    }
+
+    .faq-icon {
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 25px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 200px;
+      padding: 0 25px 20px 25px;
+    }
+
+    .language-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .language-tag {
+      background: white;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    /* Feedback Section Styles */
+    .feedback-section {
+      margin-top: 60px;
+      padding-top: 50px;
+      border-top: 1px solid var(--border);
+    }
+
+    .feedback-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--light);
+      padding: 35px;
+      border-radius: 16px;
+    }
+
+    .feedback-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .feedback-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-group label {
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 0.95rem;
+    }
+
+    .feedback-input,
+    .feedback-textarea {
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .feedback-input:focus,
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .feedback-textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .rating-container {
+      display: flex;
+      gap: 8px;
+    }
+
+    .rating-btn {
+      width: 45px;
+      height: 45px;
+      border: 2px solid var(--border);
+      background: white;
+      border-radius: 10px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .rating-btn:hover,
+    .rating-btn.active {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.1);
+      transform: scale(1.1);
+    }
+
+    .feedback-submit {
+      padding: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .feedback-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+    }
+
+    .feedback-success {
+      display: none;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .feedback-success.visible {
+      display: block;
+    }
+
+    .feedback-success-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+    }
+
+    .feedback-success h3 {
+      color: var(--secondary);
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .feedback-success p {
+      color: var(--gray);
+    }
+
+    .feedback-form.hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Show Sidebar Button -->
+  <button class="show-sidebar-btn" id="showSidebarBtn" title="Show Sidebar">☰</button>
+
+  <!-- Navigation Sidebar -->
+  <nav class="nav-sidebar hidden" id="navSidebar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">📄</div>
+      <span class="nav-logo-text">DocuLingo</span>
+      <div class="nav-logo-icon">📄</div>
+    </div>
+    <button class="hide-sidebar-btn" id="hideSidebarBtn" title="Hide Sidebar">☰</button>
+    <div class="nav-menu">
+      <a href="#" class="nav-item active" data-page="home">
+        <span class="nav-item-icon">🏠</span>
+        <span>Home</span>
+      </a>
+      <a href="#" class="nav-item" data-page="upload">
+        <span class="nav-item-icon">📤</span>
+        <span>Upload</span>
+      </a>
+      <a href="#" class="nav-item" data-page="history">
+        <span class="nav-item-icon">📚</span>
+        <span>History</span>
+      </a>
+    </div>
+    <div class="nav-footer">
+      <div style="font-size: 0.8rem; text-align: center;">
+        © 2025 DocuLingo
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content full-width" id="mainContent">
+    <!-- Auth Container -->
+    <div class="auth-container" id="authContainer">
+      <button class="auth-btn login-btn" id="loginBtn">Login</button>
+      <button class="auth-btn signup-btn" id="signupBtn">Sign Up</button>
+    </div>
+
+    <!-- Home Page -->
+    <div class="page active" id="homePage">
+      <div class="page-container">
+        <div class="home-hero">
+          <h1 class="home-title">Welcome to DocuLingo</h1>
+          <p class="home-subtitle">Translate your documents instantly with our powerful AI-driven translation service. Support for multiple languages and file formats.</p>
+          <button class="cta-button" onclick="navigateTo('upload')">Start Translating →</button>
+          
+          <div class="home-features">
+            <div class="feature-card">
+              <div class="feature-icon">🚀</div>
+              <h3 class="feature-title">Fast Translation</h3>
+              <p class="feature-desc">Get your documents translated in seconds with our optimized AI engine.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🌍</div>
+              <h3 class="feature-title">Multiple Languages</h3>
+              <p class="feature-desc">Support for 8 languages including Hindi, Tamil, Telugu, and more.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">📁</div>
+              <h3 class="feature-title">Various Formats</h3>
+              <p class="feature-desc">Upload DOCX and TXT files for seamless translation.</p>
+            </div>
+          </div>
+
+          <!-- FAQ Section -->
+          <div class="faq-section">
+            <h2 class="section-title">❓ Frequently Asked Questions</h2>
+            <div class="faq-container">
+              <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                  <span>What document types are supported?</span>
+                  <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                  DocuLingo currently supports <strong>DOCX</strong> (Microsoft Word) and <strong>TXT</strong> (Plain Text) file formats. Simply upload your document and we'll handle the rest!
+                </div>
+              </div>
+              
+              <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                  <span>How many languages do you support?</span>
+                  <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                  We support 8 languages for translation:
+                  <div class="language-list">
+                    <span class="language-tag">🇬🇧 English</span>
+                    <span class="language-tag">🇪🇸 Spanish</span>
+                    <span class="language-tag">🇫🇷 French</span>
+                    <span class="language-tag">🇩🇪 German</span>
+                    <span class="language-tag">🇮🇳 Hindi</span>
+                    <span class="language-tag">🇮🇳 Tamil</span>
+                    <span class="language-tag">🇮🇳 Telugu</span>
+                    <span class="language-tag">🇮🇳 Kannada</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                  <span>Is my data secure?</span>
+                  <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                  Yes! Your documents are processed securely and deleted from our servers after translation is complete. We never store or share your content with third parties.
+                </div>
+              </div>
+              
+              <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                  <span>How long does translation take?</span>
+                  <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                  Most documents are translated within seconds to a few minutes, depending on the file size and complexity. Our AI-powered engine ensures fast and accurate translations.
+                </div>
+              </div>
+              
+              <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                  <span>Do I need an account to translate?</span>
+                  <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                  Creating an account allows you to save your translation history and access your files anytime. Sign up for free to get started!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback Section -->
+          <div class="feedback-section">
+            <h2 class="section-title">💬 Send Us Feedback</h2>
+            <div class="feedback-container">
+              <form class="feedback-form" id="feedbackForm">
+                <div class="feedback-group">
+                  <label for="feedbackName">Your Name</label>
+                  <input type="text" id="feedbackName" class="feedback-input" placeholder="Enter your name" required>
+                </div>
+                
+                <div class="feedback-group">
+                  <label for="feedbackEmail">Email Address</label>
+                  <input type="email" id="feedbackEmail" class="feedback-input" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="feedback-group">
+                  <label>How would you rate your experience?</label>
+                  <div class="rating-container">
+                    <button type="button" class="rating-btn" data-rating="1" onclick="setRating(1)">😞</button>
+                    <button type="button" class="rating-btn" data-rating="2" onclick="setRating(2)">😐</button>
+                    <button type="button" class="rating-btn" data-rating="3" onclick="setRating(3)">🙂</button>
+                    <button type="button" class="rating-btn" data-rating="4" onclick="setRating(4)">😊</button>
+                    <button type="button" class="rating-btn" data-rating="5" onclick="setRating(5)">🤩</button>
+                  </div>
+                </div>
+                
+                <div class="feedback-group">
+                  <label for="feedbackMessage">Your Feedback</label>
+                  <textarea id="feedbackMessage" class="feedback-textarea" placeholder="Tell us what you think about DocuLingo..." required></textarea>
+                </div>
+                
+                <button type="submit" class="feedback-submit">Send Feedback →</button>
+              </form>
+              
+              <div class="feedback-success" id="feedbackSuccess">
+                <div class="feedback-success-icon">🎉</div>
+                <h3>Thank You!</h3>
+                <p>Your feedback has been submitted successfully. We appreciate your input!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Page -->
+    <div class="page" id="uploadPage">
+      <div class="page-container">
+        <div class="header">
+          <h1 class="page-title">Upload Document</h1>
+          <p class="subtitle">Upload your document and select translation languages</p>
+        </div>
+
+        <div class="upload-section" id="uploadArea">
+          
+          <div class="upload-text">
+            
+            <p>Drag & drop your file here or click to browse</p>
+            <div class="file-types">Supports: DOCX, DOC, TXT</div>
+          </div>
+          <input type="file" id="fileInput" accept=".docx,.txt,.doc">
+        </div>
+
+        <div class="file-info" id="fileInfo">
+          <strong>Selected file:</strong> <span id="fileName"></span>
+          (<span id="fileSize"></span>)
+        </div>
+
+        <div class="language-section">
+          <div class="language-group">
+            <label>From Language</label>
+            <select id="sourceLang" class="language-select">
+              <option value="en">English</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+              <option value="kn">Kannada</option>
+              <option value="hi">Hindi</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+            </select>
+          </div>
+          <div class="language-group">
+            <label>To Language</label>
+            <select id="targetLang" class="language-select">
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+              <option value="kn">Kannada</option>
+              <option value="hi">Hindi</option>
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="translate-btn" id="translateBtn">Translate Document</button>
+
+        <div class="progress-section" id="progressSection">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-text" id="progressText">Processing...</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="result-section" id="resultSection">
+          <div class="result-icon">✅</div>
+          <h3>Translation Complete!</h3>
+          <p>Your document has been translated successfully.</p>
+          <a href="#" class="download-btn" id="downloadBtn">⬇️ Download Translated File</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Page -->
+    <div class="page" id="historyPage">
+      <div class="page-container">
+        <div class="header">
+          <h1 class="page-title">Translation History</h1>
+          <p class="subtitle">View your past translations</p>
+        </div>
+        <div class="history-container" id="historyTableContainer">
+          <div class="history-empty">
+            <div class="history-empty-icon">🔒</div>
+            <p>Please login to view your translation history</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <h2 class="modal-title">Welcome Back!</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="modal-btn">Login</button>
+      </form>
+      <p class="modal-switch">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div class="modal" id="signupModal">
+    <div class="modal-content">
+      <h2 class="modal-title">Create Account</h2>
+      <form id="signupForm">
+        <div class="form-group">
+          <label for="signupName">Full Name</label>
+          <input type="text" id="signupName" placeholder="Enter your name" required>
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email</label>
+          <input type="email" id="signupEmail" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Create a password" required>
+        </div>
+        <div class="form-group">
+          <label for="signupConfirmPassword">Confirm Password</label>
+          <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required>
+        </div>
+        <button type="submit" class="modal-btn">Sign Up</button>
+      </form>
+      <p class="modal-switch">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+
+</html>
